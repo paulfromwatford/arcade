@@ -11,6 +11,10 @@
     { cls: "no", label: "Won't start" },
   ];
 
+  // Friendlier names for some HyperSpin menus.
+  const WHEEL_LABELS = { "MAME": "Arcade (MAME)", "MAME 4 Players": "Arcade 4P (MAME)" };
+  const wheelLabel = (i) => WHEEL_LABELS[db.wheels[i]] || db.wheels[i];
+
   const $ = (id) => document.getElementById(id);
   const els = {
     q: $("q"), list: $("list"), more: $("more"), count: $("count"), sort: $("sort"),
@@ -151,7 +155,7 @@
     const L = LIKELY[g.likely];
     const year = g.year ? (g.yearApprox ? `${g.year}s` : g.year) : "";
     const meta = [
-      `<span class="wheel">${esc(db.wheels[g.wheel])}</span>`,
+      `<span class="wheel">${esc(wheelLabel(g.wheel))}</span>`,
       year && `<span>${year}</span>`,
       playersText(g) && `<span>${playersText(g)}</span>`,
       g.gun ? `<span>🔫 Light gun${g.gun === 2 ? " (probably)" : ""}</span>` : "",
@@ -159,8 +163,8 @@
       `<span class="tag ${L.cls}">${L.label}</span>`,
     ].filter(Boolean).join("");
     const rows = [
-      ["Find it in", db.wheels[g.wheel] + " menu"],
-      g.system && g.system !== db.wheels[g.wheel] && ["System", g.system],
+      ["Find it in", `the "${db.wheels[g.wheel]}" menu on the cabinet`],
+      g.system && g.system !== db.wheels[g.wheel] && g.system !== wheelLabel(g.wheel) && ["System", g.system],
       g.manufacturer && ["Made by", g.manufacturer],
       g.genre && ["Genre", g.genre],
       g.emulator && ["Emulator", g.emulator],
@@ -221,7 +225,7 @@
   function favList() {
     return games.filter((g) => favs.has(g.key)).sort((a, b) => a.rank - b.rank).map((g) => {
       const rom = g.key.split("|")[1];
-      return `${g.name}${g.version ? ` (${g.version})` : ""} - ${db.wheels[g.wheel]}${rom ? ` [${rom}]` : ""}`;
+      return `${g.name}${g.version ? ` (${g.version})` : ""} - ${db.wheels[g.wheel]} menu${rom ? ` [${rom}]` : ""}`;
     });
   }
 
@@ -290,7 +294,7 @@
     const counts = new Array(db.wheels.length).fill(0);
     for (const g of games) if (!g.clone) counts[g.wheel]++;
     els.systems.innerHTML = db.wheels.map((w, i) =>
-      `<label><input type="checkbox" value="${i}" checked> ${esc(w)} <span class="n">${counts[i].toLocaleString("en-GB")}</span></label>`
+      `<label><input type="checkbox" value="${i}" checked> ${esc(wheelLabel(i))} <span class="n">${counts[i].toLocaleString("en-GB")}</span></label>`
     ).join("");
   }
 
