@@ -3,6 +3,8 @@
 
   const PAGE = 60;
   const FAV_KEY = "arcade-favourites-v1";
+  const NAME_KEY = "arcade-name-v1";
+  const SEND_TO = "arcade@paulwatkins.co.uk";
   const LIKELY = [
     { cls: "ok", label: "Likely to work" },
     { cls: "maybe", label: "Might work" },
@@ -214,6 +216,61 @@
   function updateFavCount() {
     els.favCount.textContent = favs.size ? `(${favs.size})` : "";
   }
+
+  // ---------- Sending favourites ----------
+  function favList() {
+    return games.filter((g) => favs.has(g.key)).sort((a, b) => a.rank - b.rank).map((g) => {
+      const rom = g.key.split("|")[1];
+      return `${g.name}${g.version ? ` (${g.version})` : ""} - ${db.wheels[g.wheel]}${rom ? ` [${rom}]` : ""}`;
+    });
+  }
+
+  function note(text) { $("sendNote").textContent = text; }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true, () => false);
+    }
+    return Promise.resolve(false);
+  }
+
+  function favText(lines) {
+    const who = $("myName").value.trim();
+    return `${who ? who + "'s" : "My"} arcade favourites (${lines.length}):\n\n${lines.join("\n")}\n`;
+  }
+
+  $("myName").value = (() => { try { return localStorage.getItem(NAME_KEY) || ""; } catch { return ""; } })();
+  $("myName").addEventListener("input", (e) => {
+    e.stopPropagation();
+    try { localStorage.setItem(NAME_KEY, e.target.value.trim()); } catch { /* private mode */ }
+  });
+  $("myName").addEventListener("change", (e) => e.stopPropagation());
+
+  $("emailFavs").addEventListener("click", () => {
+    const lines = favList();
+    if (!lines.length) { note("You haven't starred any games yet. Tap ☆ next to a game first."); return; }
+    const who = $("myName").value.trim();
+    const subject = `Arcade favourites${who ? " from " + who : ""}`;
+    let body = favText(lines);
+    // Some email apps cut off very long links, so long lists are also copied to paste in.
+    const long = body.length > 1500;
+    if (long) {
+      copyText(body);
+      body = `${who ? who + "'s" : "My"} arcade favourites (${lines.length}). The list was too long to fill in, so it's been copied: paste it here.\n\n`;
+    }
+    location.href = `mailto:${SEND_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    note(long
+      ? `Your list is long, so it's been copied too. Paste it into the email before sending. If no email app opened, send it to ${SEND_TO}.`
+      : `If no email app opened, tap "Copy list" and send it to ${SEND_TO}.`);
+  });
+
+  $("copyFavs").addEventListener("click", () => {
+    const lines = favList();
+    if (!lines.length) { note("You haven't starred any games yet. Tap ☆ next to a game first."); return; }
+    copyText(favText(lines)).then((ok) => note(ok
+      ? `Copied ${lines.length} game${lines.length === 1 ? "" : "s"}. Paste it into an email or message to Paul (${SEND_TO}).`
+      : "Your browser wouldn't let the page copy. Please try the email button instead."));
+  });
 
   // ---------- Systems ----------
   function buildSystems() {

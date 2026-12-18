@@ -33,6 +33,15 @@
     <fieldset class="group">
       <legend>Favourites</legend>
       <label class="switch"><input type="checkbox" id="favOnly"> Only my favourites <span id="favCount" class="muted"></span></label>
+      <div class="send">
+        <label for="myName">Your name</label>
+        <input type="text" id="myName" autocomplete="given-name" placeholder="So Paul knows who sent it">
+        <div class="sendbtns">
+          <button type="button" class="btn primary" id="emailFavs">Email my favourites to Paul</button>
+          <button type="button" class="btn" id="copyFavs">Copy list</button>
+        </div>
+        <p class="hint" id="sendNote">Opens your email app with your list filled in, ready to send.</p>
+      </div>
     </fieldset>
 
     <fieldset class="group">

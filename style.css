@@ -161,3 +161,9 @@ button, input, select { font: inherit; color: inherit; }
   .scrim { display: none; }
   .title, .searchbar { max-width: 1200px; margin-left: auto; margin-right: auto; }
 }
+
+.send { margin-top: 12px; display: grid; gap: 6px; }
+.send label { font-size: .88rem; color: var(--muted); }
+.send input { padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); font-size: 16px; }
+.sendbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+.sendbtns .primary { flex: 1; }

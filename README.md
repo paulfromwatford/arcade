@@ -13,7 +13,8 @@ and favourites. Served by GitHub Pages at https://arcade.paulwatkins.co.uk.
   ```
 
 Favourites are kept in each visitor's browser (localStorage), so they stay on
-that device only.
+that device only. Visitors can send their list to arcade@paulwatkins.co.uk
+with the "Email my favourites to Paul" button (a mailto: link) or copy it.
 
 "Likely to work" is worked out in `build_data.py`:
 
