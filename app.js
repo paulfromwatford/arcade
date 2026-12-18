@@ -171,7 +171,7 @@
     ].filter(Boolean).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
     li.innerHTML = `
       <button class="main" aria-expanded="false">
-        <div class="name">${esc(g.name)}${g.version ? ` <span class="ver">(${esc(g.version)})</span>` : ""}</div>
+        <div class="name">${esc(g.name)}${g.version && !g.name.includes(`(${g.version})`) ? ` <span class="ver">(${esc(g.version)})</span>` : ""}</div>
         <div class="meta">${meta}</div>
       </button>
       <button class="star" aria-pressed="${fav}" aria-label="${fav ? "Remove from" : "Add to"} favourites" title="Favourite">${fav ? "★" : "☆"}</button>
