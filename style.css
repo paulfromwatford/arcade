@@ -188,3 +188,5 @@ button, input, select { font: inherit; color: inherit; }
 .fun canvas, .fun .sprite { position: absolute; left: 0; image-rendering: pixelated; image-rendering: crisp-edges; will-change: transform; }
 .fun .shot { position: absolute; width: 8px; height: 4px; background: #ffe066; border-radius: 2px; box-shadow: 0 0 6px #ffb800; }
 .fun .coin-text { position: absolute; font: 700 14px/1 ui-monospace, Menlo, monospace; color: var(--accent); text-shadow: 0 0 6px rgba(255,204,51,.6); white-space: nowrap; }
+.fun .tux { background-repeat: no-repeat; image-rendering: auto; transform-origin: center; }
+.foot a { color: var(--accent); }

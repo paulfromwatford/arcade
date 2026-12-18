@@ -1,4 +1,4 @@
-// Little pixel-art animations: an original commando runs across on load,
+// Little animations: Tux from SuperTux runs across on load,
 // and other visitors drop by every few minutes. Turned off for people who
 // ask their device to reduce motion.
 (() => {
@@ -13,36 +13,6 @@
     W: "#ffffff", R: "#e84855", T: "#3fd0d4", t: "#1f8a8e", O: "#ffcc33", o: "#c9930f",
     P: "#f7f1e3", p: "#d9cdb5", r: "#ff9a3c",
   };
-
-  // Commando, facing right: orange cap, goggles, green fatigues.
-  const top = [
-    "................",
-    ".....CCCCC......",
-    "....CCCCCCCc....",
-    "....KYYKYYS.....",
-    "....SSSSSSS.....",
-    ".....SSSSS......",
-    "....GGGGGG......",
-    "...GGGGGGGmMMMM.",
-    "...SGGGGGGmm....",
-    "....GGgGGG......",
-    "....gggggg......",
-  ];
-  const runA = top.concat([
-    "....gg..gg......",
-    "...gg....gg.....",
-    "..gg......gg....",
-    "..BB.......BB...",
-    "..B.........BB..",
-  ]);
-  const runB = top.concat([
-    ".....gggg.......",
-    ".....gg.gg......",
-    ".....gg..gg.....",
-    "....BB...BB.....",
-    "....BBB..BBB....",
-  ]);
-  const fire = runB.map((row, i) => (i === 7 ? row.slice(0, 15) + "Y" : row));
 
   const ufo = [
     "......TTTT......",
@@ -126,43 +96,58 @@
   }
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const headerY = () => {
-    const h = document.querySelector(".top");
-    return h ? Math.max(4, h.getBoundingClientRect().bottom - 16 * scale() - 2) : 8;
-  };
 
-  // Commando runs in, stops mid-screen, fires three shots, runs off.
-  function commando() {
-    const fireImg = sprite(fire);
-    return run({
-      frames: [runA, runB], y: headerY(), speed: innerWidth < 600 ? 170 : 240, fps: 12,
-      stopAt: innerWidth * 0.45,
-      onStop: async ({ el, x, y, w, s }) => {
-        fireImg.style.width = fireImg.width * s + "px"; fireImg.style.height = fireImg.height * s + "px";
-        const stand = el.firstChild;
-        for (let i = 0; i < 3; i++) {
-          el.replaceChildren(fireImg);
-          shot(x + w, y + 7 * s);
-          await wait(110);
-          el.replaceChildren(stand);
-          await wait(220);
+  // Tux (from SuperTux, GPL) uses a sprite sheet: 8 running frames, then a jump frame.
+  const TUX = { src: "assets/tux.png", w: 70, h: 80, run: 8, jump: 8 };
+  const tuxImg = new Image();
+  tuxImg.src = TUX.src;
+
+  function tuxRun({ y, dir = 1, speed = 230, stopAt = null, hop = false }) {
+    return new Promise((resolve) => {
+      const k = innerWidth < 600 ? 0.8 : 1;
+      const w = TUX.w * k, h = TUX.h * k;
+      const el = document.createElement("div");
+      el.className = "sprite tux";
+      Object.assign(el.style, {
+        top: y + "px", width: w + "px", height: h + "px",
+        backgroundImage: `url(${TUX.src})`, backgroundSize: `${TUX.w * 9 * k}px ${h}px`,
+      });
+      layer.appendChild(el);
+      let x = dir > 0 ? -w : innerWidth;
+      const end = dir > 0 ? innerWidth : -w;
+      let last = performance.now(), acc = 0, frame = 0, jumpStart = 0;
+      const show = (i) => { el.style.backgroundPosition = `${-i * TUX.w * k}px 0`; };
+      function tick(now) {
+        const dt = Math.min(50, now - last); last = now;
+        let lift = 0;
+        if (jumpStart) {
+          const t = (now - jumpStart) / 700;
+          if (t < 1) { lift = Math.sin(t * Math.PI) * h * 0.9; show(TUX.jump); }
+          else jumpStart = 0;
         }
-        await wait(150);
-      },
+        if (!jumpStart) {
+          acc += dt;
+          if (acc > 1000 / 15) { acc = 0; frame = (frame + 1) % TUX.run; show(frame); }
+        }
+        x += dir * speed * dt / 1000;
+        if (hop && stopAt !== null && ((dir > 0 && x >= stopAt) || (dir < 0 && x <= stopAt))) {
+          stopAt = null; jumpStart = now;
+        }
+        el.style.transform = `translate(${x}px, ${-lift}px) scaleX(${dir})`;
+        if ((dir > 0 && x < end) || (dir < 0 && x > end)) requestAnimationFrame(tick);
+        else { el.remove(); resolve(); }
+      }
+      show(0);
+      requestAnimationFrame(tick);
     });
   }
 
-  function shot(x, y) {
-    const b = document.createElement("div");
-    b.className = "shot";
-    b.style.top = y + "px";
-    layer.appendChild(b);
-    const start = performance.now();
-    (function step(now) {
-      const px = x + (now - start) * 0.9;
-      b.style.transform = `translate(${px}px, 0)`;
-      if (px < innerWidth) requestAnimationFrame(step); else b.remove();
-    })(start);
+  // Tux runs along under the header and does a hop halfway across.
+  function tux() {
+    const h = document.querySelector(".top");
+    const k = innerWidth < 600 ? 0.8 : 1;
+    const y = h ? Math.max(4, h.getBoundingClientRect().bottom - TUX.h * k + 6) : 8;
+    return tuxRun({ y, speed: innerWidth < 600 ? 200 : 260, stopAt: innerWidth * 0.45, hop: true });
   }
 
   function saucer() {
@@ -170,11 +155,10 @@
   }
 
   async function chase() {
-    const y = innerHeight - 16 * scale() - 12;
-    const chickY = y + 6 * scale();
+    const chickY = innerHeight - 10 * scale() - 10;
     run({ frames: [chickA, chickB], y: chickY, speed: 230, fps: 14 });
     await wait(700);
-    await run({ frames: [runA, runB], y, speed: 230, fps: 12 });
+    await tuxRun({ y: innerHeight - TUX.h * (innerWidth < 600 ? 0.8 : 1) - 8, speed: 230 });
   }
 
   function insertCoin() {
@@ -192,7 +176,7 @@
     });
   }
 
-  const visitors = [saucer, chase, insertCoin, commando];
+  const visitors = [saucer, chase, insertCoin, tux];
   let next = 0, busy = false;
   async function play(fn) {
     if (busy || document.hidden) return;
@@ -201,7 +185,8 @@
   }
 
   // On load, then a visitor every two to three minutes.
-  setTimeout(() => play(commando), 600);
+  const start = () => setTimeout(() => play(tux), 400);
+  if (tuxImg.complete) start(); else { tuxImg.onload = start; tuxImg.onerror = () => {}; }
   (function schedule() {
     setTimeout(() => { play(visitors[next++ % visitors.length]); schedule(); }, 120000 + Math.random() * 60000);
   })();
