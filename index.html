@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#12101c">
+<title>Arcade cabinet games</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="title">
+    <h1>Arcade cabinet games</h1>
+    <p class="sub">Every game on the cabinet. Tap ☆ to save a favourite on this device.</p>
+  </div>
+  <div class="searchbar">
+    <input id="q" type="search" placeholder="Search by name…" autocomplete="off" spellcheck="false" aria-label="Search by name">
+    <button id="toggleFilters" class="btn filters-btn" aria-expanded="false" aria-controls="filters">Filters <span id="activeCount" class="pill" hidden></span></button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="filters" class="filters" aria-label="Filters">
+    <div class="filters-head">
+      <h2>Filters</h2>
+      <button id="reset" class="btn link">Reset all</button>
+      <button id="closeFilters" class="btn close" aria-label="Close filters">✕</button>
+    </div>
+
+    <fieldset class="group">
+      <legend>Favourites</legend>
+      <label class="switch"><input type="checkbox" id="favOnly"> Only my favourites <span id="favCount" class="muted"></span></label>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Likely to work</legend>
+      <div class="chips" id="likely">
+        <label class="chip ok"><input type="checkbox" value="0" checked> Yes</label>
+        <label class="chip maybe"><input type="checkbox" value="1" checked> Maybe</label>
+        <label class="chip no"><input type="checkbox" value="2"> No</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Players</legend>
+      <div class="seg" id="players">
+        <label><input type="radio" name="players" value="0" checked><span>1+</span></label>
+        <label><input type="radio" name="players" value="2"><span>2+</span></label>
+        <label><input type="radio" name="players" value="3"><span>3+</span></label>
+        <label><input type="radio" name="players" value="4"><span>4+</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Light gun</legend>
+      <div class="seg" id="gun">
+        <label><input type="radio" name="gun" value="any" checked><span>Any</span></label>
+        <label><input type="radio" name="gun" value="yes"><span>Yes</span></label>
+        <label><input type="radio" name="gun" value="no"><span>No</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Rating</legend>
+      <div class="seg" id="rating">
+        <label><input type="radio" name="rating" value="0" checked><span>Any</span></label>
+        <label><input type="radio" name="rating" value="60"><span>60+</span></label>
+        <label><input type="radio" name="rating" value="70"><span>70+</span></label>
+        <label><input type="radio" name="rating" value="80"><span>80+</span></label>
+        <label><input type="radio" name="rating" value="90"><span>90+</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Year of release</legend>
+      <div class="years">
+        <label>From <input type="number" id="yearFrom" inputmode="numeric"></label>
+        <label>to <input type="number" id="yearTo" inputmode="numeric"></label>
+      </div>
+      <p class="hint">Games with no known year only show when the full range is set.</p>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Arcade versions</legend>
+      <label class="switch"><input type="checkbox" id="clones"> Show every version (clones)</label>
+      <p class="hint">Arcade games often have several versions. Off shows just the main one.</p>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>System <span class="muted">(menu on the cabinet)</span></legend>
+      <div class="sysbtns">
+        <button class="btn small" id="sysAll">All</button>
+        <button class="btn small" id="sysNone">None</button>
+      </div>
+      <div id="systems" class="systems"></div>
+    </fieldset>
+
+    <button id="done" class="btn primary done">Show games</button>
+  </aside>
+
+  <main class="results">
+    <div class="resbar">
+      <span id="count" aria-live="polite">Loading…</span>
+      <label class="sort">Sort
+        <select id="sort">
+          <option value="name">Name</option>
+          <option value="rating">Rating, best first</option>
+          <option value="yearNew">Year, newest first</option>
+          <option value="yearOld">Year, oldest first</option>
+        </select>
+      </label>
+    </div>
+    <ul id="list" class="list"></ul>
+    <div id="more" class="more"></div>
+    <footer class="foot">
+      <p><strong>Likely to work:</strong> <span class="tag ok">Yes</span> the game and its emulator are both on the cabinet. <span class="tag maybe">Maybe</span> it needs controls the panel doesn't have (trackball, spinner, wheel…) or some details are guessed. <span class="tag no">No</span> a file is missing, so it won't start.</p>
+      <p><strong>Ratings</strong> are out of 100, from Metacritic where there is one, otherwise LaunchBox or GameFAQs players, or the Progetto-SNAPS arcade list. Tap a game to see where its rating came from.</p>
+      <p>Favourites are saved in this browser only, so they won't appear on another phone or computer.</p>
+      <p class="muted" id="built"></p>
+    </footer>
+  </main>
+</div>
+<div id="scrim" class="scrim" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
