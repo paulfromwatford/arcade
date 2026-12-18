@@ -98,7 +98,7 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // Tux (from SuperTux, GPL) uses a sprite sheet: 8 running frames, then a jump frame.
-  const TUX = { src: "assets/tux.png", w: 70, h: 80, run: 8, jump: 8 };
+  const TUX = { src: "assets/tux.png?v=6", w: 70, h: 80, run: 8, jump: 8 };
   const tuxImg = new Image();
   tuxImg.src = TUX.src;
 
