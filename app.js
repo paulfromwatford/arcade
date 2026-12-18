@@ -264,6 +264,19 @@
       : `If no email app opened, tap "Copy list" and send it to ${SEND_TO}.`);
   });
 
+  const dlg = $("sendDialog");
+  function openSend() {
+    const n = favs.size;
+    $("sendSummary").textContent = n
+      ? `You've starred ${n} game${n === 1 ? "" : "s"}. Send the list to Paul so he can have them ready.`
+      : "You haven't starred any games yet. Tap ☆ next to a game, then come back here.";
+    note("Opens your email app with your list filled in, ready to send.");
+    openFilters(false);
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  $("openSend").addEventListener("click", openSend);
+  $("openSend2").addEventListener("click", openSend);
+
   $("copyFavs").addEventListener("click", () => {
     const lines = favList();
     if (!lines.length) { note("You haven't starred any games yet. Tap ☆ next to a game first."); return; }

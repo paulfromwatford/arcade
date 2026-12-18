@@ -167,3 +167,24 @@ button, input, select { font: inherit; color: inherit; }
 .send input { padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); font-size: 16px; }
 .sendbtns { display: flex; gap: 8px; flex-wrap: wrap; }
 .sendbtns .primary { flex: 1; }
+
+/* Send favourites */
+.send-btn { white-space: nowrap; }
+.send-btn .wide { display: none; }
+@media (min-width: 520px) { .send-btn .wide { display: inline; } }
+@media (min-width: 860px) { .send-btn { display: none; } }
+.sendlink { margin-top: 6px; padding-left: 0; }
+.sheet {
+  border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--text);
+  width: min(92vw, 420px); padding: 16px 18px 20px;
+}
+.sheet::backdrop { background: rgba(0,0,0,.6); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; }
+.sheet-head h2 { margin: 0; font-size: 1.15rem; }
+.close-d { padding: 6px 10px; }
+
+/* Fun layer */
+.fun { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+.fun canvas, .fun .sprite { position: absolute; left: 0; image-rendering: pixelated; image-rendering: crisp-edges; will-change: transform; }
+.fun .shot { position: absolute; width: 8px; height: 4px; background: #ffe066; border-radius: 2px; box-shadow: 0 0 6px #ffb800; }
+.fun .coin-text { position: absolute; font: 700 14px/1 ui-monospace, Menlo, monospace; color: var(--accent); text-shadow: 0 0 6px rgba(255,204,51,.6); white-space: nowrap; }
