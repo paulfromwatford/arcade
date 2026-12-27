@@ -9,7 +9,7 @@ and favourites. Served by GitHub Pages at https://arcade.paulwatkins.co.uk.
 
   ```
   pip install openpyxl
-  python3 scripts/build_data.py "Arcade games list - first cut v2.xlsx"
+  python3 scripts/build_data.py "Arcade games list - v3.xlsx"
   ```
 
 Favourites are kept in each visitor's browser (localStorage), so they stay on
@@ -23,3 +23,8 @@ with the "Email my favourites to Paul" button (a mailto: link) or copy it.
   pedal, wheel, analogue stick), MAME does not know the set, it is an unchecked
   PC game, or the light gun flag is a guess.
 - **Yes**: everything else.
+
+A game that has been tried on the cabinet has its real result in the
+spreadsheet's "Test result" (Yes, Maybe or No) and "Test notes" columns, which
+override all of the above. Change those columns, then rebuild; don't edit
+`games.json` by hand.
