@@ -1,6 +1,6 @@
 """Build data/games.json for the site from the games list spreadsheet.
 
-Usage: python3 scripts/build_data.py "Arcade games list - first cut v2.xlsx"
+Usage: python3 scripts/build_data.py "Arcade games list - v3.xlsx"
 
 The spreadsheet is not kept in this repository. Each game becomes a short
 array so the file stays small; the field order is listed under "fields".
@@ -8,6 +8,7 @@ array so the file stays small; the field order is listed under "fields".
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 import openpyxl
@@ -34,6 +35,12 @@ def year_of(value):
 
 def likely(row):
     """Return ('yes'|'no'|'maybe', reason)."""
+    # A real test on the cabinet beats anything worked out from the files.
+    tested = (row.get("Test result") or "").strip().lower()
+    if tested:
+        if tested not in ("yes", "maybe", "no"):
+            raise ValueError(f"Unknown test result {tested!r} for {row['Game']}")
+        return tested, row.get("Test notes") or "Tested on the cabinet"
     notes = row["Notes"] or ""
     found = row["ROM file found"]
     if found == "No":
@@ -113,7 +120,7 @@ def main(path):
         ])
 
     out = {
-        "built": "2026-12-18",
+        "built": date.today().isoformat(),
         "fields": ["name", "version", "clone", "wheel", "system", "emulator", "gun",
                    "players", "playersGuessed", "rating", "ratingSource", "year",
                    "yearApprox", "manufacturer", "genre", "likely", "why", "id",
